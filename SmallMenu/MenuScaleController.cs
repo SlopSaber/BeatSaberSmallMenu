@@ -55,16 +55,21 @@ internal class MenuScaleController : IInitializable, IDisposable
 
     private void UpdateScale()
     {
-        if (_settings.scale <= 0) return;
+        float scale = _settings.scale;
+        // Use the settings default without rewriting the saved value.
+        if (float.IsNaN(scale) || float.IsInfinity(scale) || scale <= 0f)
+        {
+            scale = 1f;
+        }
 
         ScreenModeData screenModeData = _screenModeController._defaultModeData;
 
         // menu screen (scale 1.0) was originally at y = 1.35 and at scale 1.5 it is at y = 0.85
         // therefore, at scale 1.0, the screen system must be moved up by y += 0.5
-        float offset = Mathf.Max(0, 1.5f - 1f * _settings.scale);
+        float offset = Mathf.Max(0, 1.5f - 1f * scale);
 
         screenModeData.position.y = offset;
-        screenModeData.scale = _settings.scale;
+        screenModeData.scale = scale;
 
         _screenModeController.SetDefaultMode();
 
