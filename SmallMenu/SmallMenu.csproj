@@ -91,6 +91,6 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.23" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.24" PrivateAssets="all" />
   </ItemGroup>
 </Project>
