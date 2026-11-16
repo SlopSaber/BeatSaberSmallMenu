@@ -1,4 +1,4 @@
-﻿using HMUI;
+using HMUI;
 using System;
 using System.ComponentModel;
 using UnityEngine;
@@ -62,16 +62,11 @@ internal class MenuScaleController : IInitializable, IDisposable
             scale = 1f;
         }
 
-        ScreenModeData screenModeData = _screenModeController._defaultModeData;
-
         // menu screen (scale 1.0) was originally at y = 1.35 and at scale 1.5 it is at y = 0.85
         // therefore, at scale 1.0, the screen system must be moved up by y += 0.5
         float offset = Mathf.Max(0, 1.5f - 1f * scale);
 
-        screenModeData.position.y = offset;
-        screenModeData.scale = scale;
-
-        _screenModeController.SetDefaultMode();
+        Legato.Presentation.MenuScreenLayout.SetDefaultScale(_screenModeController, scale, offset);
 
         if (!_bottomScreen) return;
 
