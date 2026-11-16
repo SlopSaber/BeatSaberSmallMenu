@@ -25,6 +25,7 @@
       <Publicize>True</Publicize>
     </Reference>
     <Reference Include="HMUI">
+      <Publicize>true</Publicize>
       <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\HMUI.dll</HintPath>
       <Private>false</Private>
     </Reference>
@@ -77,8 +78,6 @@
     </PackageReference>
   </ItemGroup>
 
-  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
-  <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
   <PropertyGroup>
     <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
     <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
@@ -86,11 +85,15 @@
     <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
     <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
     <LegatoEnableMenuLayout>true</LegatoEnableMenuLayout>
+    <LegatoUseReferencePublicizeMetadata>true</LegatoUseReferencePublicizeMetadata>
     <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
+    <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.24" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.158" PrivateAssets="all" />
   </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>
