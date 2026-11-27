@@ -20,11 +20,13 @@ internal class MenuScaleController : IDisposable
 internal class MenuScaleController : IInitializable, IDisposable
 #endif
 {
-    private Logger _logger;
-    private Settings _settings;
 #if LEGATO_EARLY_SCENE_SETUP
+    private readonly Logger _logger;
+    private readonly Settings _settings;
     private IDisposable _menuSubscription;
 #else
+    private Logger _logger;
+    private Settings _settings;
     private HierarchyManager _hierarchyManager;
 #endif
 #if LEGATO_BEFORE_MULTIPLAYER || LEGATO_EARLY_SCENE_SETUP
