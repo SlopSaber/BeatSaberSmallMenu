@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <DependsOn Include="BSIPA" Version="^5.0.0" />
-    <DependsOn Include="SiraUtil" Version="^3.0.0" Condition="'$(LegatoTargetVersion)' != '0.11.1' AND '$(GameVersion)' != '0.11.1'" />
+    <DependsOn Include="SiraUtil" Version="^3.0.0" Condition="'$(LegatoTargetVersion)' != '0.11.1' AND '$(LegatoTargetVersion)' != '0.11.2' AND '$(GameVersion)' != '0.11.1' AND '$(GameVersion)' != '0.11.2'" />
     <DependsOn Include="BeatSaberMarkupLanguage" Version="^1.6.0" />
   </ItemGroup>
 
@@ -71,7 +71,7 @@
   <ItemGroup>
     <EmbeddedResource Include="UI\Settings.bsml" />
   </ItemGroup>
-  <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(GameVersion)' == '0.11.1'">
+  <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(LegatoTargetVersion)' == '0.11.2' OR '$(GameVersion)' == '0.11.1' OR '$(GameVersion)' == '0.11.2'">
     <Compile Remove="SmallMenuInstaller.cs" />
     <Reference Remove="BeatSaber.ViewSystem;SiraUtil;Zenject;Zenject-usage" />
     <Reference Include="UnityEngine.UI" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.UI.dll" Private="false" />
@@ -91,16 +91,18 @@
     <LegatoReferenceRoot>$(GameDirectory)</LegatoReferenceRoot>
     <OutputPath>bin\$(LegatoTargetVersion)\$(Configuration)\</OutputPath>
     <LegatoEnableMenuLayout>true</LegatoEnableMenuLayout>
-    <LegatoEnableBSML Condition="'$(LegatoTargetVersion)' == '0.11.1'">true</LegatoEnableBSML>
+    <LegatoEnableBSML Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(LegatoTargetVersion)' == '0.11.2'">true</LegatoEnableBSML>
     <LegatoUseReferencePublicizeMetadata>true</LegatoUseReferencePublicizeMetadata>
     <LegatoEnablePolyfills>false</LegatoEnablePolyfills>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
     <LegatoEnableAutoAdapters>false</LegatoEnableAutoAdapters>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(LegatoTargetVersion)' == '0.11.2'">     <DefineConstants>$(DefineConstants);LEGATO_EARLY_SCENE_SETUP</DefineConstants>   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.158" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.158" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' != '0.11.1' AND '$(LegatoTargetVersion)' != '0.11.2'" />
     <PackageReference Include="LegatoBS" Version="0.1.2-chaos.252" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.1'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.282" PrivateAssets="all" Condition="'$(LegatoTargetVersion)' == '0.11.2'" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
