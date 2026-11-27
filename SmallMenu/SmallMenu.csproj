@@ -74,6 +74,7 @@
   <ItemGroup Condition="'$(LegatoTargetVersion)' == '0.11.1' OR '$(GameVersion)' == '0.11.1'">
     <Compile Remove="SmallMenuInstaller.cs" />
     <Reference Remove="BeatSaber.ViewSystem;SiraUtil;Zenject;Zenject-usage" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.UI.dll" Private="false" />
   </ItemGroup>
 
   <ItemGroup>
