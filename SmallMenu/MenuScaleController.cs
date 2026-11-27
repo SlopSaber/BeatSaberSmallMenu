@@ -1,27 +1,47 @@
-using HMUI;
 using System;
 using System.ComponentModel;
-#if !LEGATO_BEFORE_MULTIPLAYER
+using Legato.Presentation;
+#if LEGATO_EARLY_SCENE_SETUP
+using BeatSaberMarkupLanguage.Util;
+#else
+using HMUI;
+using Zenject;
+#endif
+#if !LEGATO_BEFORE_MULTIPLAYER && !LEGATO_EARLY_SCENE_SETUP
 using UnityEngine;
 #endif
-using Zenject;
 using Logger = IPA.Logging.Logger;
 
 namespace SmallMenu;
 
+#if LEGATO_EARLY_SCENE_SETUP
+internal class MenuScaleController : IDisposable
+#else
 internal class MenuScaleController : IInitializable, IDisposable
+#endif
 {
     private Logger _logger;
     private Settings _settings;
+#if LEGATO_EARLY_SCENE_SETUP
+    private IDisposable _menuSubscription;
+#else
     private HierarchyManager _hierarchyManager;
-#if LEGATO_BEFORE_MULTIPLAYER
-    private Legato.Presentation.MenuScreenLayout _layout;
+#endif
+#if LEGATO_BEFORE_MULTIPLAYER || LEGATO_EARLY_SCENE_SETUP
+    private MenuScreenLayout _layout;
 #else
     private ScreenModeController _screenModeController;
 
     private Transform _bottomScreen;
 #endif
 
+#if LEGATO_EARLY_SCENE_SETUP
+    public MenuScaleController(Logger logger, Settings settings)
+    {
+        _logger = logger;
+        _settings = settings;
+    }
+#else
     [Inject]
 #if LEGATO_BEFORE_MULTIPLAYER
     public void Construct(Logger logger, Settings settings, HierarchyManager hierarchyManager)
@@ -36,11 +56,14 @@ internal class MenuScaleController : IInitializable, IDisposable
         _screenModeController = screenModeController;
 #endif
     }
+#endif
 
     public void Initialize()
     {
-#if LEGATO_BEFORE_MULTIPLAYER
-        _layout = Legato.Presentation.MenuScreenLayout.Capture(_hierarchyManager);
+#if LEGATO_EARLY_SCENE_SETUP
+        _menuSubscription = MainMenuEvents.Subscribe(OnMenuInitializing);
+#elif LEGATO_BEFORE_MULTIPLAYER
+        _layout = MenuScreenLayout.Capture(_hierarchyManager);
         if (_layout == null)
         {
             _logger.Error("Menu screen system is missing its main or bottom screen.");
@@ -58,13 +81,37 @@ internal class MenuScaleController : IInitializable, IDisposable
 
         _settings.PropertyChanged += OnSettingsPropertyChanged;
 
+#if LEGATO_EARLY_SCENE_SETUP
+        if (MainMenuAwaiter.WaitForMainMenuAsync().IsCompleted)
+            OnMenuInitializing();
+#else
+        UpdateScale();
+#endif
+    }
+
+#if LEGATO_EARLY_SCENE_SETUP
+    private void OnMenuInitializing()
+    {
+        _layout?.Restore();
+        _layout = MenuScreenLayout.CaptureActiveMenu();
+        if (_layout == null)
+        {
+            _logger.Error("The native main menu screen was unavailable.");
+            return;
+        }
+
         UpdateScale();
     }
+#endif
 
     public void Dispose()
     {
         _settings.PropertyChanged -= OnSettingsPropertyChanged;
-#if LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_EARLY_SCENE_SETUP
+        _menuSubscription?.Dispose();
+        _menuSubscription = null;
+#endif
+#if LEGATO_BEFORE_MULTIPLAYER || LEGATO_EARLY_SCENE_SETUP
         _layout?.Restore();
 #endif
     }
@@ -86,14 +133,14 @@ internal class MenuScaleController : IInitializable, IDisposable
             scale = 1f;
         }
 
-#if LEGATO_BEFORE_MULTIPLAYER
+#if LEGATO_BEFORE_MULTIPLAYER || LEGATO_EARLY_SCENE_SETUP
         _layout?.ApplyScale(scale);
 #else
         // menu screen (scale 1.0) was originally at y = 1.35 and at scale 1.5 it is at y = 0.85
         // therefore, at scale 1.0, the screen system must be moved up by y += 0.5
         float offset = Mathf.Max(0, 1.5f - 1f * scale);
 
-        Legato.Presentation.MenuScreenLayout.SetDefaultScale(_screenModeController, scale, offset);
+        MenuScreenLayout.SetDefaultScale(_screenModeController, scale, offset);
 
         if (!_bottomScreen) return;
 

@@ -3,11 +3,17 @@ using BeatSaberMarkupLanguage.Attributes;
 using BeatSaberMarkupLanguage.Components.Settings;
 using BeatSaberMarkupLanguage.Settings;
 using UnityEngine;
+#if !LEGATO_EARLY_SCENE_SETUP
 using Zenject;
+#endif
 
 namespace SmallMenu;
 
+#if LEGATO_EARLY_SCENE_SETUP
+internal class SettingsHost : IDisposable
+#else
 internal class SettingsHost : IInitializable, IDisposable
+#endif
 {
     [UIValue("scale-options")]
     internal readonly MenuScale[] scaleOptions = [MenuScale.Big, MenuScale.Default, MenuScale.Small, MenuScale.Tiny, MenuScale.Custom];
